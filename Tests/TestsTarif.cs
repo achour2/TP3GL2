@@ -4,6 +4,14 @@ namespace Tests;
 
 public class TestsTarif
 {
+    [Fact]
+    public void RefuserLesMontantsInvalides()
+    {
+        Assert.Throws<ArgumentException>(() => new Tarif(-1));
+        Assert.Throws<ArgumentException>(() => new Tarif(5, 20.001m));
+        Assert.Throws<ArgumentException>(() => new Tarif(5, 20, 100000000m));
+    }
+
     [Theory]
     [InlineData(0, 0)]
     [InlineData(1, 5)]

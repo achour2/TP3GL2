@@ -38,6 +38,16 @@ public class DepotSejours : IDepotSejours
             .SingleOrDefault(t => t.NumeroCarte == numeroCarte && t.Sortie == null);
     }
 
+    public int CompterEntrees(DateTime debut, DateTime fin)
+    {
+        return db.Transactions.Count(t => t.PassageEntree >= debut && t.PassageEntree < fin);
+    }
+
+    public List<Paiement> PaiementsEntre(DateTime debut, DateTime fin)
+    {
+        return db.Paiements.AsNoTracking().Where(p => p.Date >= debut && p.Date < fin).ToList();
+    }
+
     public void Enregistrer()
     {
         db.SaveChanges();

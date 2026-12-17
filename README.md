@@ -38,3 +38,19 @@ pour les deux dépôts et le stationnement chargé. SeConnecter renvoie un bool�
 En cas de refus, afficher « Courriel ou mot de passe incorrect ».
 SeDeconnecter ou un échec de connexion retire le droit de modifier les tarifs.
 L’écran Windows Forms sera branché dans une étape ultérieure.
+
+## Tarifs et statistiques
+
+Après connexion, ConsulterTarif et ModifierTarif donnent accès aux prix horaires
+et plafonds de semaine et de fin de semaine. Les montants sont en dollars,
+avec deux décimales au maximum. Un changement vaut pour les nouveaux tickets.
+
+ConsulterEtat retourne les véhicules présents et les places libres du stationnement
+partagé avec les bornes. ConsulterStatistiques reçoit une date et une période
+(jour civil, semaine du lundi au dimanche ou mois civil). Le début est inclus,
+la fin est exclue. Les horaires sont ceux de la simulation.
+
+La fréquentation compte les passages d’entrée avec ticket ou abonnement.
+Les recettes et la répartition par mode (nombre et montant) utilisent la date
+du paiement accepté. Un séjour commencé dimanche et payé lundi compte donc
+dans la fréquentation du dimanche et dans les recettes du lundi.

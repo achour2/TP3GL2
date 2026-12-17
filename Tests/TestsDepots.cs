@@ -8,6 +8,65 @@ public class TestsDepots
 {
     [Fact]
     [Trait("Categorie", "SQL")]
+    public void TarifsEtStatistiquesApresRelecture()
+    {
+        string? connexion = Environment.GetEnvironmentVariable("TP3_SQL_TEST");
+        Assert.False(string.IsNullOrWhiteSpace(connexion));
+        var options = new DbContextOptionsBuilder<StationnementDbContext>()
+            .UseSqlServer(connexion).Options;
+        using var db = new StationnementDbContext(options);
+        Assert.StartsWith("TP3GL_Tests", db.Database.GetDbConnection().Database);
+        db.Database.EnsureCreated();
+
+        // Annuler les changements du test à la fin de la transaction SQL.
+        using var transaction = db.Database.BeginTransaction();
+        db.Database.ExecuteSqlRaw(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Gestionnaires.sql")));
+        if (!db.Stationnements.Any())
+        {
+            db.Stationnements.Add(new Stationnement());
+            db.SaveChanges();
+        }
+
+        var depot = new DepotSejours(db);
+        var comptes = new DepotGestionnaires(db);
+        var parking = depot.ChargerStationnement();
+        var gestion = new ServiceGestion(comptes, parking, depot);
+        Assert.True(gestion.SeConnecter("gestion@tp3.test", "Parking-TP3!"));
+        gestion.ModifierTarif(new Tarif());
+        var jour = new DateTime(2040, 1, 2, 9, 0, 0);
+        var avant = gestion.ConsulterStatistiques(Periode.Jour, jour);
+        var entree = new ServiceEntree(parking, depot);
+        var numero = entree.DemanderTicket(jour).Numero;
+        entree.ConfirmerPassage(jour);
+        gestion.ModifierTarif(new Tarif(7.50m, 30, 4, 18));
+
+        db.ChangeTracker.Clear();
+        parking = depot.ChargerStationnement();
+        gestion = new ServiceGestion(comptes, parking, depot);
+        Assert.True(gestion.SeConnecter("gestion@tp3.test", "Parking-TP3!"));
+        var tarif = gestion.ConsulterTarif();
+        Assert.Equal((7.50m, 30m, 4m, 18m),
+            (tarif.HeureSemaine, tarif.PlafondSemaine, tarif.HeureFinSemaine, tarif.PlafondFinSemaine));
+
+        var terminal = new SimulateurPaiement { Accepter = true };
+        var sortie = new ServiceSortie(parking, depot, terminal);
+        var fin = jour.AddMinutes(30);
+        Assert.Equal(5, sortie.Payer(numero, fin, TypePaiement.Debit)!.Montant);
+        sortie.ConfirmerPassage(fin);
+        entree = new ServiceEntree(parking, depot);
+        var nouveau = entree.DemanderTicket(fin);
+        entree.ConfirmerPassage(fin);
+        sortie.Payer(nouveau.Numero, fin.AddMinutes(20), TypePaiement.Credit);
+
+        var bilan = gestion.ConsulterStatistiques(Periode.Jour, jour);
+        Assert.Equal(avant.Vehicules + 2, bilan.Vehicules);
+        Assert.Equal(avant.TotalDebit + 5, bilan.TotalDebit);
+        Assert.Equal(avant.TotalCredit + 7.50m, bilan.TotalCredit);
+        Assert.Equal(avant.ChiffreAffaires + 12.50m, bilan.ChiffreAffaires);
+    }
+
+    [Fact]
+    [Trait("Categorie", "SQL")]
     public void ConnexionAvecLeCompteDeDemonstration()
     {
         string? connexion = Environment.GetEnvironmentVariable("TP3_SQL_TEST");
