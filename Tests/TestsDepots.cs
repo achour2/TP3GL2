@@ -8,6 +8,26 @@ public class TestsDepots
 {
     [Fact]
     [Trait("Categorie", "SQL")]
+    public void ConnexionAvecLeCompteDeDemonstration()
+    {
+        string? connexion = Environment.GetEnvironmentVariable("TP3_SQL_TEST");
+        Assert.False(string.IsNullOrWhiteSpace(connexion));
+        var options = new DbContextOptionsBuilder<StationnementDbContext>()
+            .UseSqlServer(connexion).Options;
+        using var db = new StationnementDbContext(options);
+        Assert.StartsWith("TP3GL_Tests", db.Database.GetDbConnection().Database);
+        db.Database.EnsureCreated();
+        string script = File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Gestionnaires.sql"));
+        db.Database.ExecuteSqlRaw(script);
+        db.Database.ExecuteSqlRaw(script);
+
+        var service = new ServiceGestion(new DepotGestionnaires(db), new Stationnement(), new DepotSejours(db));
+        Assert.False(service.SeConnecter("gestion@tp3.test", "incorrect"));
+        Assert.True(service.SeConnecter("gestion@tp3.test", "Parking-TP3!"));
+    }
+
+    [Fact]
+    [Trait("Categorie", "SQL")]
     public void TicketReluApresRedemarrage()
     {
         string? connexion = Environment.GetEnvironmentVariable("TP3_SQL_TEST");

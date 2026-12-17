@@ -6,13 +6,47 @@ public class TestsPassage
 {
     private readonly Stationnement parking = new();
     private readonly DateTime jour = new(2026, 12, 18, 9, 0, 0);
+    private readonly ServiceGestion gestion;
     private readonly ServiceEntree entree;
     private readonly ServiceSortie sortie;
     private readonly FauxTerminal terminal = new();
+    [Theory]
+    [InlineData("", "Test!")]
+    [InlineData("gestion@tp3.test", " ")]
+    [InlineData("inconnu@tp3.test", "Test!")]
+    [InlineData("gestion@tp3.test", "test!")]
+    public void ConnexionRefusee(string courriel, string motDePasse)
+    {
+        Assert.False(gestion.SeConnecter(courriel, motDePasse));
+        Assert.False(gestion.EstConnecte);
+        Assert.Throws<UnauthorizedAccessException>(() => gestion.ModifierTarif(new Tarif(8)));
+        Assert.Equal(5, parking.TarifActuel.HeureSemaine);
+    }
+
+    [Fact]
+    public void DeconnexionRetireAcces()
+    {
+        Assert.False(gestion.EstConnecte);
+        Assert.True(gestion.SeConnecter(" GESTION@tp3.test ", "Test!"));
+        gestion.ModifierTarif(new Tarif(8));
+        gestion.SeDeconnecter();
+        Assert.Throws<UnauthorizedAccessException>(() => gestion.ModifierTarif(new Tarif()));
+        Assert.Equal(8, parking.TarifActuel.HeureSemaine);
+    }
+
+    [Fact]
+    public void EchecApresConnexionFermeLaSession()
+    {
+        Assert.True(gestion.SeConnecter("gestion@tp3.test", "Test!"));
+        Assert.False(gestion.SeConnecter("gestion@tp3.test", "erreur"));
+        Assert.False(gestion.EstConnecte);
+    }
+
 
     public TestsPassage()
     {
         var depot = new DepotMemoire(parking);
+        gestion = new ServiceGestion(depot, parking, depot);
         entree = new ServiceEntree(parking, depot);
         sortie = new ServiceSortie(parking, depot, terminal);
     }
@@ -25,7 +59,8 @@ public class TestsPassage
         Assert.Equal(0, parking.Presents);
         Assert.True(entree.ConfirmerPassage(jour));
         Assert.False(entree.ConfirmerPassage(jour));
-        parking.ModifierTarif(new Tarif(10, 40, 6, 30));
+        Assert.True(gestion.SeConnecter("gestion@tp3.test", "Test!"));
+        gestion.ModifierTarif(new Tarif(10, 40, 6, 30));
 
         DateTime fin = jour.AddMinutes(40);
         Assert.Equal(5, sortie.VerifierTicket(ticket.Numero, fin));
@@ -79,9 +114,11 @@ public class TestsPassage
         public bool Autoriser(decimal montant, TypePaiement mode) => Accord;
     }
 
-    private class DepotMemoire(Stationnement parking) : IDepotSejours
+    private class DepotMemoire(Stationnement parking) : IDepotSejours, IDepotGestionnaires
     {
         private readonly List<Transaction> sejours = new();
+        public Gestionnaire? ChercherParCourriel(string courriel) =>
+            courriel == "gestion@tp3.test" ? new Gestionnaire(courriel, "Test!") : null;
 
         public void Enregistrer()
         {

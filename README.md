@@ -22,3 +22,19 @@ La base de production et les scripts définitifs restent à préparer.
 Le jour de début de chaque période de 24 h fixe le prix et le plafond.
 La carte reste valable le jour de son expiration. Le tarif du ticket est figé
 à l’entrée. Le paiement autorise la sortie, seul le passage libère la place.
+
+## Connexion du gestionnaire
+
+Après création du schéma EF Core, exécuter SQL/Gestionnaires.sql dans la base
+de simulation. Le test SQL de connexion le fait automatiquement dans TP3GL_Tests.
+Le script conserve un compte existant et ne change pas son mot de passe.
+
+Compte fictif de démonstration uniquement : `gestion@tp3.test` / `Parking-TP3!`.
+SQL Server conserve un sel et une empreinte PBKDF2-SHA256 (600 000 itérations).
+Le courriel est normalisé, le mot de passe respecte la casse et les espaces.
+
+Utiliser une instance de ServiceGestion par session avec le même contexte EF
+pour les deux dépôts et le stationnement chargé. SeConnecter renvoie un booléen.
+En cas de refus, afficher « Courriel ou mot de passe incorrect ».
+SeDeconnecter ou un échec de connexion retire le droit de modifier les tarifs.
+L’écran Windows Forms sera branché dans une étape ultérieure.

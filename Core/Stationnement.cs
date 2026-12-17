@@ -9,7 +9,7 @@ public class Stationnement : BaseEntity, IAggregateRoot
     public Barriere Sortie { get; private set; } = new();
     public Tarif TarifActuel { get; private set; } = new();
 
-    public void ModifierTarif(Tarif tarif)
+    internal void ModifierTarif(Tarif tarif)
     {
         TarifActuel = tarif;
     }

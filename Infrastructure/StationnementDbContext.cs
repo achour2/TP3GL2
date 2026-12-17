@@ -10,6 +10,7 @@ public class StationnementDbContext : DbContext
     public DbSet<Transaction> Transactions => Set<Transaction>();
     public DbSet<Abonnement> Abonnements => Set<Abonnement>();
     public DbSet<Paiement> Paiements => Set<Paiement>();
+    public DbSet<Gestionnaire> Gestionnaires => Set<Gestionnaire>();
 
     public StationnementDbContext(DbContextOptions<StationnementDbContext> options)
         : base(options) { }
@@ -21,6 +22,12 @@ public class StationnementDbContext : DbContext
 
     protected override void OnModelCreating(ModelBuilder modele)
     {
+        var compte = modele.Entity<Gestionnaire>();
+        compte.Property(g => g.Courriel).HasMaxLength(254);
+        compte.HasIndex(g => g.Courriel).IsUnique();
+        compte.Property<byte[]>("Sel").HasMaxLength(16).IsRequired();
+        compte.Property<byte[]>("Empreinte").HasMaxLength(32).IsRequired();
+
         var parking = modele.Entity<Stationnement>();
         parking.ComplexProperty(p => p.TarifActuel);
         parking.HasOne(p => p.Entree).WithMany().OnDelete(DeleteBehavior.Restrict);
