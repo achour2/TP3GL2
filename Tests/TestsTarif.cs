@@ -1,0 +1,22 @@
+using Core;
+
+namespace Tests;
+
+public class TestsTarif
+{
+    [Theory]
+    [InlineData(0, 0)]
+    [InlineData(1, 5)]
+    [InlineData(60, 5)]
+    [InlineData(61, 10)]
+    [InlineData(600, 20)]
+    [InlineData(1440, 20)]
+    [InlineData(1441, 23)]
+    [InlineData(2880, 35)]
+    public void SejourDuVendredi(int minutes, int prix)
+    {
+        DateTime entree = new DateTime(2026, 12, 18, 9, 0, 0);
+        DateTime sortie = entree.AddMinutes(minutes);
+        Assert.Equal(prix, CalculateurTarif.Calculer(entree, sortie, new Tarif()));
+    }
+}

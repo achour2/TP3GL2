@@ -1,0 +1,58 @@
+using Core;
+using Infrastructure;
+using Microsoft.EntityFrameworkCore;
+
+namespace Tests;
+
+public class TestsDepots
+{
+    [Fact]
+    [Trait("Categorie", "SQL")]
+    public void TicketReluApresRedemarrage()
+    {
+        string? connexion = Environment.GetEnvironmentVariable("TP3_SQL_TEST");
+        Assert.False(string.IsNullOrWhiteSpace(connexion), "Définir TP3_SQL_TEST avec une base de test vide.");
+        var options = new DbContextOptionsBuilder<StationnementDbContext>()
+            .UseSqlServer(connexion).Options;
+        DateTime debut = new DateTime(2026, 12, 18, 10, 0, 0);
+        Guid numero;
+        using (var db = new StationnementDbContext(options))
+        {
+            Assert.StartsWith("TP3GL_Tests", db.Database.GetDbConnection().Database);
+            db.Database.EnsureCreated();
+            if (!db.Stationnements.Any())
+            {
+                db.Stationnements.Add(new Stationnement());
+                db.SaveChanges();
+            }
+            var depot = new DepotSejours(db);
+            var entree = new ServiceEntree(depot.ChargerStationnement(), depot);
+            numero = entree.DemanderTicket(debut).Numero;
+        }
+
+        using (var db = new StationnementDbContext(options))
+        {
+            var depot = new DepotSejours(db);
+            var parking = depot.ChargerStationnement();
+            var entree = new ServiceEntree(parking, depot);
+            Assert.True(entree.ConfirmerPassage(debut));
+            var terminal = new SimulateurPaiement { Accepter = true };
+            var sortie = new ServiceSortie(parking, depot, terminal);
+            var paiement = sortie.Payer(numero, debut.AddMinutes(40), TypePaiement.Credit);
+            Assert.Equal(5, paiement!.Montant);
+        }
+
+        using (var db = new StationnementDbContext(options))
+        {
+            var depot = new DepotSejours(db);
+            var parking = depot.ChargerStationnement();
+            var ticket = Assert.IsType<TransactionTicket>(parking.Sortie.Autorisation);
+            Assert.Equal(numero, ticket.Numero);
+            Assert.NotNull(ticket.Paiement);
+            Assert.Throws<InvalidOperationException>(() => parking.ConfirmerSortie(debut.AddMinutes(10)));
+            Assert.True(parking.ConfirmerSortie(debut.AddHours(1)));
+            depot.Enregistrer();
+            Assert.Equal(100, parking.PlacesLibres);
+        }
+    }
+}
