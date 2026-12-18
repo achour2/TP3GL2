@@ -4,6 +4,7 @@ namespace Tests;
 
 public class TestsTarif
 {
+    /// <summary>Vérifie le rejet des montants négatifs, trop précis ou trop grands pour SQL Server.</summary>
     [Fact]
     public void RefuserLesMontantsInvalides()
     {
@@ -12,6 +13,7 @@ public class TestsTarif
         Assert.Throws<ArgumentException>(() => new Tarif(5, 20, 100000000m));
     }
 
+    /// <summary>Vérifie l’arrondi des heures, les plafonds et le passage au tarif du samedi après 24 heures.</summary>
     [Theory]
     [InlineData(0, 0)]
     [InlineData(1, 5)]

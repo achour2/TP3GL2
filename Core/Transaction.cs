@@ -7,11 +7,13 @@ public abstract class Transaction : BaseEntity, IAggregateRoot
     public DateTime? PassageEntree { get; private set; }
     public DateTime? Sortie { get; private set; }
 
+    /// <summary>Fixe la date de début du séjour, avant la confirmation du passage physique.</summary>
     protected Transaction(DateTime entree)
     {
         Entree = entree;
     }
 
+    /// <summary>Enregistre le premier passage d’entrée et rejette un doublon ou une date antérieure au début du séjour.</summary>
     internal void Entrer(DateTime date)
     {
         if (date < Entree || PassageEntree != null)
@@ -19,6 +21,7 @@ public abstract class Transaction : BaseEntity, IAggregateRoot
         PassageEntree = date;
     }
 
+    /// <summary>Enregistre la sortie une seule fois, après un passage d’entrée confirmé.</summary>
     internal void Sortir(DateTime date)
     {
         if (PassageEntree == null || date < PassageEntree || Sortie != null)

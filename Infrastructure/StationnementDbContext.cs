@@ -12,14 +12,17 @@ public class StationnementDbContext : DbContext
     public DbSet<Paiement> Paiements => Set<Paiement>();
     public DbSet<Gestionnaire> Gestionnaires => Set<Gestionnaire>();
 
+    /// <summary>Transmet à EF Core les paramètres de connexion à la base choisie.</summary>
     public StationnementDbContext(DbContextOptions<StationnementDbContext> options)
         : base(options) { }
 
+    /// <summary>Fixe la précision des montants SQL à dix chiffres, dont deux après la virgule.</summary>
     protected override void ConfigureConventions(ModelConfigurationBuilder conventions)
     {
         conventions.Properties<decimal>().HavePrecision(10, 2);
     }
 
+    /// <summary>Décrit les relations, les clés uniques et les contrôles de modifications concurrentes dans SQL Server.</summary>
     protected override void OnModelCreating(ModelBuilder modele)
     {
         var compte = modele.Entity<Gestionnaire>();

@@ -9,11 +9,13 @@ public class Stationnement : BaseEntity, IAggregateRoot
     public Barriere Sortie { get; private set; } = new();
     public Tarif TarifActuel { get; private set; } = new();
 
+    /// <summary>Remplace la grille courante sans modifier les tarifs des tickets déjà émis.</summary>
     internal void ModifierTarif(Tarif tarif)
     {
         TarifActuel = tarif;
     }
 
+    /// <summary>Vérifie la capacité avant de lever la barrière. Le compteur attend le signal du capteur.</summary>
     internal void AutoriserEntree(Transaction sejour)
     {
         if (PlacesLibres == 0)
@@ -21,6 +23,7 @@ public class Stationnement : BaseEntity, IAggregateRoot
         Entree.Lever(sejour);
     }
 
+    /// <summary>Ajoute un véhicule et referme la barrière. Sans autorisation, renvoie false et laisse le compteur intact.</summary>
     public bool ConfirmerEntree(DateTime date)
     {
         if (Entree.Autorisation == null)
@@ -32,6 +35,7 @@ public class Stationnement : BaseEntity, IAggregateRoot
         return true;
     }
 
+    /// <summary>Clôt le séjour, libère une place et referme la barrière. Un signal répété renvoie false.</summary>
     public bool ConfirmerSortie(DateTime date)
     {
         Transaction? sejour = Sortie.Autorisation;

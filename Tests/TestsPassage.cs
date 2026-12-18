@@ -10,6 +10,7 @@ public class TestsPassage
     private readonly ServiceEntree entree;
     private readonly ServiceSortie sortie;
     private readonly FauxTerminal terminal = new();
+    /// <summary>Vérifie que les tarifs, l’occupation et les statistiques restent inaccessibles sans connexion.</summary>
     [Fact]
     public void ConsultationsProtegees()
     {
@@ -18,6 +19,7 @@ public class TestsPassage
         Assert.Throws<UnauthorizedAccessException>(() => gestion.ConsulterStatistiques(Periode.Jour, jour));
     }
 
+    /// <summary>Vérifie que deux entrées comptent pour deux véhicules et qu’un paiement refusé ne rapporte rien.</summary>
     [Fact]
     public void FrequenceEtRecettesSuiventLesPassagesEtLesAccords()
     {
@@ -44,6 +46,7 @@ public class TestsPassage
         Assert.Equal(5, etat.ChiffreAffaires);
     }
 
+    /// <summary>Vérifie que l’entrée du dimanche et le paiement du lundi apparaissent chacun dans la bonne période.</summary>
     [Fact]
     public void PaiementALaFrontiereDuMoisEtDeLaSemaine()
     {
@@ -69,6 +72,7 @@ public class TestsPassage
         }
     }
 
+    /// <summary>Vérifie que des identifiants invalides ne permettent pas de modifier les tarifs.</summary>
     [Theory]
     [InlineData("", "Test!")]
     [InlineData("gestion@tp3.test", " ")]
@@ -82,6 +86,7 @@ public class TestsPassage
         Assert.Equal(5, parking.TarifActuel.HeureSemaine);
     }
 
+    /// <summary>Vérifie que le gestionnaire déconnecté ne peut plus changer la grille tarifaire.</summary>
     [Fact]
     public void DeconnexionRetireAcces()
     {
@@ -93,6 +98,7 @@ public class TestsPassage
         Assert.Equal(8, parking.TarifActuel.HeureSemaine);
     }
 
+    /// <summary>Vérifie qu’une tentative incorrecte annule les droits de la connexion précédente.</summary>
     [Fact]
     public void EchecApresConnexionFermeLaSession()
     {
@@ -102,6 +108,7 @@ public class TestsPassage
     }
 
 
+    /// <summary>Prépare un stationnement et des services isolés pour chaque test, sans base SQL.</summary>
     public TestsPassage()
     {
         var depot = new DepotMemoire(parking);
@@ -110,6 +117,7 @@ public class TestsPassage
         sortie = new ServiceSortie(parking, depot, terminal);
     }
 
+    /// <summary>Vérifie le nouvel essai, le tarif initial, le reçu et le comptage unique de chaque passage.</summary>
     [Fact]
     public void RefusPuisAccordSurLeMemeTicket()
     {
@@ -137,6 +145,7 @@ public class TestsPassage
         Assert.Throws<InvalidOperationException>(() => sortie.Payer(ticket.Numero, fin, TypePaiement.Credit));
     }
 
+    /// <summary>Vérifie que les deux modes d’entrée sont bloqués à 100 véhicules et qu’une sortie libère une place.</summary>
     [Fact]
     public void CompletPuisUnePlaceLiberee()
     {
@@ -157,6 +166,7 @@ public class TestsPassage
         Assert.True(parking.Entree.Ouverte);
     }
 
+    /// <summary>Vérifie que les barrières restent fermées pour une carte inconnue, expirée ou sans entrée correspondante.</summary>
     [Fact]
     public void CartesRefusees()
     {
@@ -170,32 +180,39 @@ public class TestsPassage
     private class FauxTerminal : ISystemePaiement
     {
         public bool Accord { get; set; }
+        /// <summary>Reproduit la réponse du terminal choisie par le test.</summary>
         public bool Autoriser(decimal montant, TypePaiement mode) => Accord;
     }
 
+    /// <summary>Utilise le stationnement du test pour conserver les séjours en mémoire.</summary>
     private class DepotMemoire(Stationnement parking) : IDepotSejours, IDepotGestionnaires
     {
         private readonly List<Transaction> sejours = new();
+        /// <summary>Fournit le compte fictif du test uniquement si le courriel correspond.</summary>
         public Gestionnaire? ChercherParCourriel(string courriel) =>
             courriel == "gestion@tp3.test" ? new Gestionnaire(courriel, "Test!") : null;
 
+        /// <summary>Compte les passages d’entrée par ticket ou abonnement, du début inclus à la fin exclue.</summary>
         public int CompterEntrees(DateTime debut, DateTime fin)
         {
             return sejours.Count(t => t.PassageEntree >= debut && t.PassageEntree < fin);
         }
 
+        /// <summary>Renvoie les paiements acceptés entre le début inclus et la fin exclue, selon la date de paiement.</summary>
         public List<Paiement> PaiementsEntre(DateTime debut, DateTime fin)
         {
             return sejours.OfType<TransactionTicket>().Select(t => t.Paiement)
                 .OfType<Paiement>().Where(p => p.Date >= debut && p.Date < fin).ToList();
         }
 
+        /// <summary>Ajoute une seule fois le séjour qui attend devant la barrière d’entrée.</summary>
         public void Enregistrer()
         {
             if (parking.Entree.Autorisation is Transaction t && !sejours.Contains(t))
                 sejours.Add(t);
         }
 
+        /// <summary>Simule deux cartes connues, A et B, valides jusqu’au 31 décembre 2026 inclus.</summary>
         public Abonnement? ChercherCarte(string numero)
         {
             if (numero != "A" && numero != "B")
@@ -203,9 +220,11 @@ public class TestsPassage
             return new Abonnement(numero, new DateOnly(2026, 12, 31));
         }
 
+        /// <summary>Retrouve le ticket et son paiement éventuel, ou renvoie null si le numéro est inconnu.</summary>
         public TransactionTicket? ChercherTicket(Guid numero) =>
             sejours.OfType<TransactionTicket>().SingleOrDefault(t => t.Numero == numero);
 
+        /// <summary>Retrouve le séjour sans date de sortie associé à la carte, même si le passage reste à confirmer.</summary>
         public TransactionAbonnement? SejourOuvert(string numeroCarte) =>
             sejours.OfType<TransactionAbonnement>().SingleOrDefault(t => t.NumeroCarte == numeroCarte && t.Sortie == null);
     }

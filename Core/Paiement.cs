@@ -9,6 +9,7 @@ public class Paiement : BaseEntity, IAggregateRoot
     public decimal Montant { get; private set; }
     public TypePaiement Mode { get; private set; }
 
+    /// <summary>Associe au ticket la date, le montant et le mode du paiement accepté.</summary>
     public Paiement(Guid numeroTicket, DateTime date, decimal montant, TypePaiement mode)
     {
         NumeroTicket = numeroTicket;
@@ -17,6 +18,7 @@ public class Paiement : BaseEntity, IAggregateRoot
         Mode = mode;
     }
 
+    /// <summary>Formate les détails du paiement et le numéro du ticket pour les afficher sur le reçu.</summary>
     public string Recu()
     {
         return $"Ticket {NumeroTicket} | {Date:yyyy-MM-dd HH:mm:ss} | {Montant:F2} $ | {Mode}";

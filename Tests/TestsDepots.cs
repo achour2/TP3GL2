@@ -6,6 +6,7 @@ namespace Tests;
 
 public class TestsDepots
 {
+    /// <summary>Vérifie après relecture SQL que chaque ticket garde son tarif et que les deux paiements figurent au bilan.</summary>
     [Fact]
     [Trait("Categorie", "SQL")]
     public void TarifsEtStatistiquesApresRelecture()
@@ -65,6 +66,7 @@ public class TestsDepots
         Assert.Equal(avant.ChiffreAffaires + 12.50m, bilan.ChiffreAffaires);
     }
 
+    /// <summary>Vérifie que le script peut être rejoué et que seul le bon mot de passe ouvre la session de démonstration.</summary>
     [Fact]
     [Trait("Categorie", "SQL")]
     public void ConnexionAvecLeCompteDeDemonstration()
@@ -85,6 +87,7 @@ public class TestsDepots
         Assert.True(service.SeConnecter("gestion@tp3.test", "Parking-TP3!"));
     }
 
+    /// <summary>Vérifie que le ticket, son paiement et les autorisations de passage survivent aux changements de contexte EF Core.</summary>
     [Fact]
     [Trait("Categorie", "SQL")]
     public void TicketReluApresRedemarrage()

@@ -2,9 +2,13 @@ namespace Core;
 
 public interface IServiceSortie
 {
+    /// <summary>Vérifie que le ticket est utilisable et indique le montant dû sans encaisser de paiement.</summary>
     decimal VerifierTicket(Guid numero, DateTime date);
+    /// <summary>Renvoie null en cas de refus pour permettre un nouvel essai. En cas d’accord, enregistre le paiement et ouvre la sortie.</summary>
     Paiement? Payer(Guid numero, DateTime date, TypePaiement mode);
+    /// <summary>Autorise la sortie gratuite si la carte est valide et correspond à une entrée confirmée sans sortie.</summary>
     void PresenterCarte(string numero, DateTime date);
+    /// <summary>Enregistre le passage à la sortie et renvoie false si aucune sortie n’était autorisée.</summary>
     bool ConfirmerPassage(DateTime date);
 }
 
@@ -14,6 +18,7 @@ public class ServiceSortie : IServiceSortie
     private readonly IDepotSejours depot;
     private readonly ISystemePaiement terminal;
 
+    /// <summary>Relie la borne de sortie au stationnement, au dépôt des séjours et au terminal de paiement.</summary>
     public ServiceSortie(Stationnement parking, IDepotSejours depot, ISystemePaiement terminal)
     {
         this.parking = parking;
@@ -21,17 +26,20 @@ public class ServiceSortie : IServiceSortie
         this.terminal = terminal;
     }
 
+    /// <summary>Retrouve le ticket demandé ou signale que son numéro est inconnu.</summary>
     private TransactionTicket TrouverTicket(Guid numero)
     {
         return depot.ChercherTicket(numero)
             ?? throw new InvalidOperationException("Ticket inconnu.");
     }
 
+    /// <summary>Vérifie que le ticket est utilisable et indique le montant dû sans encaisser de paiement.</summary>
     public decimal VerifierTicket(Guid numero, DateTime date)
     {
         return TrouverTicket(numero).MontantDu(date);
     }
 
+    /// <summary>Renvoie null en cas de refus pour permettre un nouvel essai. En cas d’accord, enregistre le paiement et ouvre la sortie.</summary>
     public Paiement? Payer(Guid numero, DateTime date, TypePaiement mode)
     {
         if (parking.Sortie.Ouverte)
@@ -48,6 +56,7 @@ public class ServiceSortie : IServiceSortie
         return paiement;
     }
 
+    /// <summary>Autorise la sortie gratuite si la carte est valide et correspond à une entrée confirmée sans sortie.</summary>
     public void PresenterCarte(string numero, DateTime date)
     {
         Abonnement? carte = depot.ChercherCarte(numero);
@@ -64,6 +73,7 @@ public class ServiceSortie : IServiceSortie
         depot.Enregistrer();
     }
 
+    /// <summary>Enregistre le passage à la sortie et renvoie false si aucune sortie n’était autorisée.</summary>
     public bool ConfirmerPassage(DateTime date)
     {
         if (!parking.ConfirmerSortie(date))

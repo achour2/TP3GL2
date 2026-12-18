@@ -13,6 +13,7 @@ public class EtatStatistique
     public decimal TotalCredit { get; }
     public decimal ChiffreAffaires => TotalDebit + TotalCredit;
 
+    /// <summary>Regroupe les paiements de la période par mode et conserve le nombre de véhicules entrés.</summary>
     public EtatStatistique(DateTime debut, DateTime finExclusive, int vehicules,
                            IEnumerable<Paiement> paiements)
     {

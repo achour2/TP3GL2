@@ -2,6 +2,7 @@ namespace Core;
 
 public static class CalculateurTarif
 {
+    /// <summary>Additionne les heures commencées en appliquant le plafond de chaque tranche de 24 heures.</summary>
     public static decimal Calculer(DateTime entree, DateTime sortie, Tarif tarif)
     {
         if (sortie < entree)
