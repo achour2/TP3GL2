@@ -26,33 +26,32 @@ public class DepotSejours : IDepotSejours
     /// <summary>Recherche un abonnement par numéro de carte, sans vérifier sa date d’expiration.</summary>
     public Abonnement? ChercherCarte(string numero)
     {
-        return db.Abonnements.SingleOrDefault(a => a.Numero == numero);
+        return new EfRepository<Abonnement>(db).List(Recherches.ParCarte(numero)).SingleOrDefault();
     }
 
     /// <summary>Retrouve le ticket et son paiement éventuel, ou renvoie null si le numéro est inconnu.</summary>
     public TransactionTicket? ChercherTicket(Guid numero)
     {
-        return db.Transactions.OfType<TransactionTicket>()
-            .Include(t => t.Paiement).SingleOrDefault(t => t.Numero == numero);
+        return new EfRepository<TransactionTicket>(db).List(Recherches.ParTicket(numero)).SingleOrDefault();
     }
 
     /// <summary>Retrouve le séjour sans date de sortie associé à la carte, même si le passage reste à confirmer.</summary>
     public TransactionAbonnement? SejourOuvert(string numeroCarte)
     {
-        return db.Transactions.OfType<TransactionAbonnement>()
-            .SingleOrDefault(t => t.NumeroCarte == numeroCarte && t.Sortie == null);
+        return new EfRepository<TransactionAbonnement>(db)
+            .List(Recherches.SejourOuvert(numeroCarte)).SingleOrDefault();
     }
 
     /// <summary>Compte les passages d’entrée par ticket ou abonnement, du début inclus à la fin exclue.</summary>
     public int CompterEntrees(DateTime debut, DateTime fin)
     {
-        return db.Transactions.Count(t => t.PassageEntree >= debut && t.PassageEntree < fin);
+        return new EfRepository<Transaction>(db).Count(Recherches.Entrees(debut, fin));
     }
 
     /// <summary>Renvoie les paiements acceptés entre le début inclus et la fin exclue, selon la date de paiement.</summary>
     public List<Paiement> PaiementsEntre(DateTime debut, DateTime fin)
     {
-        return db.Paiements.AsNoTracking().Where(p => p.Date >= debut && p.Date < fin).ToList();
+        return new EfRepository<Paiement>(db, sansSuivi: true).List(Recherches.Paiements(debut, fin)).ToList();
     }
 
     /// <summary>Sauvegarde ensemble les changements suivis depuis la dernière sauvegarde.</summary>

@@ -1,8 +1,12 @@
 # TP3GL — Simulation du stationnement
 
 Ouvrir TP3GL.sln avec le SDK .NET 10. Les écrans seront ajoutés plus tard.
-Le dossier SharedKernel contient deux définitions provisoires à remplacer par
-le code de départ du cours. Les dépôts et spécifications seront alors adaptés.
+Le projet SharedKernel fourni dans SharedKernel_Code_Depart.zip cible .NET 8.
+Restaurer les dépendances avec `dotnet restore` avant la première compilation.
+Core utilise BaseEntity, IAggregateRoot et les spécifications de recherche.
+Infrastructure traduit les critères en requêtes EF Core via IRepository<T>.
+Les services restent synchrones. Les regroupements par mode de paiement
+sont calculés dans EtatStatistique, sans option GroupBy du dépôt.
 
 ## Installer la base de simulation
 

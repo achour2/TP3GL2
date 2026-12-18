@@ -7,6 +7,36 @@ namespace Tests;
 
 public class TestsDepots
 {
+    /// <summary>Vérifie le contrat du cours et la recherche du séjour d’un abonné après relecture.</summary>
+    [Fact]
+    [Trait("Categorie", "SQL")]
+    public void DepotDuCoursEtCarteAbonne()
+    {
+        string? connexion = Environment.GetEnvironmentVariable("TP3_SQL_TEST");
+        Assert.False(string.IsNullOrWhiteSpace(connexion));
+        InstallerBase(connexion);
+        var options = new DbContextOptionsBuilder<StationnementDbContext>()
+            .UseSqlServer(connexion).Options;
+        using var db = new StationnementDbContext(options);
+        using var transaction = db.Database.BeginTransaction();
+        SharedKernel.Interfaces.IRepository<Abonnement> cartes = new EfRepository<Abonnement>(db);
+        var carte = cartes.Add(new Abonnement(Guid.NewGuid().ToString(), new DateOnly(2099, 1, 1)));
+        db.ChangeTracker.Clear();
+        Assert.Equal(carte.Numero, cartes.GetById(carte.Id).Numero);
+        Assert.Equal(1, cartes.Count(Recherches.ParCarte(carte.Numero)));
+
+        var depot = new DepotSejours(db);
+        var entree = new ServiceEntree(depot.ChargerStationnement(), depot);
+        var date = new DateTime(2026, 12, 18);
+        entree.PresenterCarte(carte.Numero, date);
+        entree.ConfirmerPassage(date);
+        db.ChangeTracker.Clear();
+        var sortie = new ServiceSortie(depot.ChargerStationnement(), depot, new SimulateurPaiement());
+        sortie.PresenterCarte(carte.Numero, date.AddHours(1));
+        Assert.True(sortie.ConfirmerPassage(date.AddHours(1)));
+        Assert.Null(depot.SejourOuvert(carte.Numero));
+    }
+
     /// <summary>Installe les scripts livrés dans une base réservée aux tests, jamais dans TP3GL.</summary>
     private static void InstallerBase(string connexion)
     {

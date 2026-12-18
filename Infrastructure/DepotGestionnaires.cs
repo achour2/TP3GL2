@@ -1,21 +1,21 @@
 using Core;
-using Microsoft.EntityFrameworkCore;
+using SharedKernel.Interfaces;
 
 namespace Infrastructure;
 
 public class DepotGestionnaires : IDepotGestionnaires
 {
-    private readonly StationnementDbContext db;
+    private readonly IRepository<Gestionnaire> comptes;
 
     /// <summary>Reçoit le contexte EF Core utilisé pour lire les comptes des gestionnaires.</summary>
     public DepotGestionnaires(StationnementDbContext db)
     {
-        this.db = db;
+        comptes = new EfRepository<Gestionnaire>(db, sansSuivi: true);
     }
 
     /// <summary>Recherche le gestionnaire par courriel normalisé et renvoie null si le compte est inconnu.</summary>
     public Gestionnaire? ChercherParCourriel(string courriel)
     {
-        return db.Gestionnaires.AsNoTracking().SingleOrDefault(g => g.Courriel == courriel);
+        return comptes.List(Recherches.ParCourriel(courriel)).SingleOrDefault();
     }
 }
