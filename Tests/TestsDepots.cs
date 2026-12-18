@@ -1,3 +1,4 @@
+using Microsoft.Data.SqlClient;
 using Core;
 using Infrastructure;
 using Microsoft.EntityFrameworkCore;
@@ -6,6 +7,30 @@ namespace Tests;
 
 public class TestsDepots
 {
+    /// <summary>Installe les scripts livrés dans une base réservée aux tests, jamais dans TP3GL.</summary>
+    private static void InstallerBase(string connexion)
+    {
+        var options = new SqlConnectionStringBuilder(connexion);
+        string nom = options.InitialCatalog;
+        Assert.Matches(@"^TP3GL_Tests[A-Za-z0-9_]*$", nom);
+        options.InitialCatalog = "master";
+        using var serveur = new SqlConnection(options.ConnectionString);
+        serveur.Open();
+
+        foreach (string fichier in new[] { "01_Creation.sql", "02_Initialisation.sql" })
+        {
+            string script = File.ReadAllText(Path.Combine(AppContext.BaseDirectory, fichier));
+            script = script.Replace("[TP3GL]", "[" + nom + "]").Replace("N'TP3GL'", "N'" + nom + "'");
+            // SQL Server Management Studio sépare les lots avec GO.
+            foreach (string lot in script.ReplaceLineEndings("\n").Split("\nGO\n"))
+            {
+                using var commande = new SqlCommand(lot, serveur);
+                commande.ExecuteNonQuery();
+            }
+        }
+    }
+
+
     /// <summary>Vérifie après relecture SQL que chaque ticket garde son tarif et que les deux paiements figurent au bilan.</summary>
     [Fact]
     [Trait("Categorie", "SQL")]
@@ -17,17 +42,10 @@ public class TestsDepots
             .UseSqlServer(connexion).Options;
         using var db = new StationnementDbContext(options);
         Assert.StartsWith("TP3GL_Tests", db.Database.GetDbConnection().Database);
-        db.Database.EnsureCreated();
+        InstallerBase(connexion);
 
         // Annuler les changements du test à la fin de la transaction SQL.
         using var transaction = db.Database.BeginTransaction();
-        db.Database.ExecuteSqlRaw(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Gestionnaires.sql")));
-        if (!db.Stationnements.Any())
-        {
-            db.Stationnements.Add(new Stationnement());
-            db.SaveChanges();
-        }
-
         var depot = new DepotSejours(db);
         var comptes = new DepotGestionnaires(db);
         var parking = depot.ChargerStationnement();
@@ -77,10 +95,12 @@ public class TestsDepots
             .UseSqlServer(connexion).Options;
         using var db = new StationnementDbContext(options);
         Assert.StartsWith("TP3GL_Tests", db.Database.GetDbConnection().Database);
-        db.Database.EnsureCreated();
-        string script = File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Gestionnaires.sql"));
-        db.Database.ExecuteSqlRaw(script);
-        db.Database.ExecuteSqlRaw(script);
+        InstallerBase(connexion);
+        InstallerBase(connexion);
+        Assert.Single(db.Stationnements);
+        Assert.Equal(2, db.Barrieres.Count());
+        Assert.Equal(3, db.Abonnements.Count(a => a.Numero == "ABO001" || a.Numero == "ABO002" || a.Numero == "ABO003"));
+        Assert.Single(db.Gestionnaires, g => g.Courriel == "gestion@tp3.test");
 
         var service = new ServiceGestion(new DepotGestionnaires(db), new Stationnement(), new DepotSejours(db));
         Assert.False(service.SeConnecter("gestion@tp3.test", "incorrect"));
@@ -101,17 +121,13 @@ public class TestsDepots
         using (var db = new StationnementDbContext(options))
         {
             Assert.StartsWith("TP3GL_Tests", db.Database.GetDbConnection().Database);
-            db.Database.EnsureCreated();
-            if (!db.Stationnements.Any())
-            {
-                db.Stationnements.Add(new Stationnement());
-                db.SaveChanges();
-            }
+            InstallerBase(connexion);
             var depot = new DepotSejours(db);
             var entree = new ServiceEntree(depot.ChargerStationnement(), depot);
             numero = entree.DemanderTicket(debut).Numero;
         }
 
+        InstallerBase(connexion);
         using (var db = new StationnementDbContext(options))
         {
             var depot = new DepotSejours(db);

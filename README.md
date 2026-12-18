@@ -1,8 +1,27 @@
-# TP3GL — première étape
+# TP3GL — Simulation du stationnement
 
 Ouvrir TP3GL.sln avec le SDK .NET 10. Les écrans seront ajoutés plus tard.
 Le dossier SharedKernel contient deux définitions provisoires à remplacer par
 le code de départ du cours. Les dépôts et spécifications seront alors adaptés.
+
+## Installer la base de simulation
+
+Dans SQL Server Management Studio, se connecter à SQL Server 2022 avec un
+compte autorisé à créer une base et ses tables. Ouvrir et exécuter entièrement
+chaque fichier dans cet ordre, sur la même instance.
+
+1. [01_Creation.sql](SQL/01_Creation.sql) crée TP3GL, les six tables, leurs clés et leurs index.
+2. [02_Initialisation.sql](SQL/02_Initialisation.sql) ajoute les données de démonstration.
+
+Sur une installation neuve, les deux barrières sont fermées et les 100 places
+sont libres. Le tarif de semaine est de 5 $/h avec un plafond de 20 $ par 24 h.
+En fin de semaine, les valeurs sont de 3 $/h et 15 $.
+Les cartes ABO001 et ABO002 expirent le 31 décembre 2099. ABO003 est expirée.
+Utiliser ABO999 pour simuler une carte inconnue.
+
+On peut rejouer les deux scripts sans réinitialiser les tarifs, les barrières
+ou les séjours. Ils ne migrent pas les anciennes colonnes d’un schéma différent.
+Pour une installation neuve, utiliser une base dédiée vide ou inexistante.
 
 ## Vérifier les règles sans SQL Server
     dotnet test Tests --filter "Categorie!=SQL"
@@ -16,7 +35,7 @@ Server vers une base dédiée nommée TP3GL_Tests. Utiliser un compte autorisé
 
 Le test crée le schéma si nécessaire et conserve les tickets de test.
 Il ouvre trois contextes EF successifs pour simuler une reprise aux barrières.
-La base de production et les scripts définitifs restent à préparer.
+Les tests exécutent les deux scripts sur la base de test, y compris pendant un séjour.
 
 ## Conventions
 Le jour de début de chaque période de 24 h fixe le prix et le plafond.
@@ -25,9 +44,7 @@ La carte reste valable le jour de son expiration. Le tarif du ticket est figé
 
 ## Connexion du gestionnaire
 
-Après création du schéma EF Core, exécuter SQL/Gestionnaires.sql dans la base
-de simulation. Le test SQL de connexion le fait automatiquement dans TP3GL_Tests.
-Le script conserve un compte existant et ne change pas son mot de passe.
+Le script d’initialisation conserve le compte existant et son mot de passe.
 
 Compte fictif de démonstration uniquement : `gestion@tp3.test` / `Parking-TP3!`.
 SQL Server conserve un sel et une empreinte PBKDF2-SHA256 (600 000 itérations).

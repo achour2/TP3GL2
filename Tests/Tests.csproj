@@ -24,6 +24,6 @@
   </ItemGroup>
 
   <ItemGroup>
-    <None Include="../SQL/Gestionnaires.sql" Link="Gestionnaires.sql" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../SQL/0*.sql" Link="%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 </Project>
