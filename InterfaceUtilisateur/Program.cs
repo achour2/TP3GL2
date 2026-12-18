@@ -8,6 +8,7 @@ namespace InterfaceUtilisateur;
 internal static class Program
 {
     /// <summary>Assemble les services de la simulation autour du même stationnement.</summary>
+    /// <remarks>La variable TP3_SQL permet de choisir le serveur. Sans configuration, le programme utilise SQL Server Express local avec le compte Windows.</remarks>
     [STAThread]
     private static void Main()
     {

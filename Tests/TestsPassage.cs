@@ -204,6 +204,7 @@ public class TestsPassage
     {
         private readonly List<Transaction> sejours = new();
         /// <summary>Simule la liste des tickets du lecteur.</summary>
+        /// <returns>Numéros des tickets entrés, impayés et sans sortie, du plus récent au plus ancien.</returns>
         public List<Guid> TicketsDisponibles() => sejours.OfType<TransactionTicket>()
             .Where(t => t.PassageEntree != null && t.Sortie == null && t.Paiement == null)
             .OrderByDescending(t => t.Entree).Select(t => t.Numero).ToList();

@@ -18,6 +18,7 @@ internal class FormPrincipal : Ecran
     private FormGestion? panneau;
 
     /// <summary>Installe les deux bornes et restaure les autorisations en attente.</summary>
+    /// <remarks>Les deux bornes partagent le même stationnement. Au démarrage, une autorisation en attente réactive le capteur correspondant.</remarks>
     public FormPrincipal(Stationnement parc, IServiceEntree entree, IServiceSortie sortie,
         IServiceGestion gestion, ISimulationPaiement terminal) : base("TP3GL  •  Simulation du stationnement", 1000, 676)
     {
@@ -74,6 +75,7 @@ internal class FormPrincipal : Ecran
     }
 
     /// <summary>Ajoute les éléments communs aux deux voies et les cartes de démonstration.</summary>
+    /// <remarks>Le libellé retourné permet de modifier l’état de la barrière sans recréer les autres contrôles.</remarks>
     private static Label PreparerVoie(Panel bloc, string titre, Voie voie, ComboBox cartes)
     {
         Texte(bloc, titre, 16, 8, 185, 40, 15, true);
@@ -87,6 +89,7 @@ internal class FormPrincipal : Ecran
     }
 
     /// <summary>Avance l’heure de la simulation sans modifier l’horloge Windows.</summary>
+    /// <remarks>Les raccourcis ajoutent des minutes dans la limite du calendrier. Ils permettent de tester plusieurs tranches de facturation.</remarks>
     private void Avancer(int minutes)
     {
         if (horloge.Value <= horloge.MaxDate.AddMinutes(-minutes))
@@ -94,12 +97,14 @@ internal class FormPrincipal : Ecran
     }
 
     /// <summary>Affiche le dernier événement en tête du journal.</summary>
+    /// <remarks>Chaque ligne utilise l’heure simulée. Le journal sert à suivre la démonstration et disparaît à la fermeture.</remarks>
     private void Noter(string texte)
     {
         journal.Text = $"{horloge.Value:HH:mm:ss}    {texte}\r\n" + journal.Text;
     }
 
     /// <summary>Propose les tickets actifs, y compris ceux d’une précédente exécution.</summary>
+    /// <remarks>Le dernier ticket émis est sélectionné en priorité. Si le choix précédent est devenu invalide, le premier ticket disponible est proposé.</remarks>
     private void ChargerTickets(Guid? dernier = null)
     {
         string choix = dernier?.ToString() ?? tickets.Text;
@@ -112,6 +117,7 @@ internal class FormPrincipal : Ecran
     }
 
     /// <summary>Affiche l’état réel des barrières et active les gestes possibles.</summary>
+    /// <remarks>Le bouton de ticket se désactive à pleine capacité. Le lecteur de carte reste accessible pour montrer le motif du refus.</remarks>
     private void Actualiser()
     {
         voieE.Ouverte = parc.Entree.Ouverte;
@@ -136,6 +142,7 @@ internal class FormPrincipal : Ecran
     }
 
     /// <summary>Place ou retire une voiture devant le lecteur choisi.</summary>
+    /// <remarks>La présence du véhicule active le lecteur. Elle ne modifie pas le nombre de places occupées.</remarks>
     private void Arriver(Voie voie)
     {
         voie.Passage = false;
@@ -147,6 +154,7 @@ internal class FormPrincipal : Ecran
     }
 
     /// <summary>Demande la décision au service concerné et affiche tout motif de refus.</summary>
+    /// <remarks>La voie détermine le sens du passage. Le paramètre carte distingue un abonnement du parcours avec ticket et paiement.</remarks>
     private void Autoriser(Voie voie, bool carte)
     {
         var info = voie == voieE ? infoE : infoS;
@@ -182,6 +190,7 @@ internal class FormPrincipal : Ecran
     }
 
     /// <summary>Transmet le signal du capteur et déplace la voiture seulement après confirmation.</summary>
+    /// <remarks>Une autorisation seule ne change pas le compteur. Après confirmation du capteur, la voiture est dessinée de l’autre côté de la barrière.</remarks>
     private void Passer(Voie voie)
     {
         try
@@ -207,6 +216,7 @@ internal class FormPrincipal : Ecran
     }
 
     /// <summary>Ouvre une seule fenêtre de gestion et termine la session à sa fermeture.</summary>
+    /// <remarks>La connexion est obligatoire. La fenêtre de gestion reste ensuite ouverte pendant les passages pour suivre les compteurs.</remarks>
     private void OuvrirGestion()
     {
         if (panneau != null) { panneau.Activate(); return; }

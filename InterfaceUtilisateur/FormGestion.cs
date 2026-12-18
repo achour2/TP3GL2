@@ -11,6 +11,7 @@ internal class FormGestion : Ecran
     private readonly DateTimePicker date;
 
     /// <summary>Charge les quatre tarifs et le bilan de la date simulée.</summary>
+    /// <remarks>La date du bilan est initialisée avec l’heure simulée. Le gestionnaire peut ensuite consulter une autre période.</remarks>
     public FormGestion(IServiceGestion gestion, DateTime instant) : base("Gestion du stationnement", 580, 644)
     {
         this.gestion = gestion;
@@ -47,6 +48,7 @@ internal class FormGestion : Ecran
     }
 
     /// <summary>Crée un champ monétaire compatible avec les prix de la base.</summary>
+    /// <remarks>Le champ limite la saisie à deux décimales et propose des pas de 25 cents.</remarks>
     private NumericUpDown Montant(int x, int y, decimal prix)
     {
         return Placer(this, new NumericUpDown { DecimalPlaces = 2, Maximum = 99999999.99m,
@@ -54,6 +56,7 @@ internal class FormGestion : Ecran
     }
 
     /// <summary>Enregistre la nouvelle grille pour les prochaines entrées.</summary>
+    /// <remarks>Les quatre montants sont transmis ensemble au service. Les tickets déjà émis conservent leur grille initiale.</remarks>
     private void Sauver()
     {
         gestion.ModifierTarif(new Tarif(hs.Value, ps.Value, hf.Value, pf.Value));
@@ -62,6 +65,7 @@ internal class FormGestion : Ecran
     }
 
     /// <summary>Relit les compteurs et les paiements après chaque opération de la simulation.</summary>
+    /// <remarks>Le service renvoie une borne de fin exclue. On retire un jour pour afficher le dernier jour inclus dans le bilan.</remarks>
     public void Actualiser()
     {
         var etat = gestion.ConsulterEtat();

@@ -12,9 +12,11 @@ internal class FormPaiement : Ecran
     private readonly RadioButton debit;
     private readonly Label decision;
     private readonly Button refuser, accepter;
+    /// <summary>Contient le paiement accepté, ou null si la fenêtre est fermée sans règlement.</summary>
     public Paiement? Resultat { get; private set; }
 
     /// <summary>Vérifie le ticket avant d’afficher le montant à régler.</summary>
+    /// <remarks>La vérification et le règlement utilisent la même heure simulée pour conserver le montant annoncé.</remarks>
     public FormPaiement(IServiceSortie sortie, ISimulationPaiement terminal, Guid numero,
         DateTime date, Action<string> noter) : base("Borne de sortie", 492, 370)
     {
@@ -35,6 +37,7 @@ internal class FormPaiement : Ecran
     }
 
     /// <summary>Autorise une nouvelle tentative après refus et affiche le reçu après accord.</summary>
+    /// <remarks>Un refus laisse le terminal ouvert. Après un accord, le bouton sert uniquement à fermer la fenêtre pour éviter un second paiement.</remarks>
     private void Regler(bool accord)
     {
         if (Resultat != null) { Close(); return; }

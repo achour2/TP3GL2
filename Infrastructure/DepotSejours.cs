@@ -8,6 +8,7 @@ public class DepotSejours : IDepotSejours
     private readonly StationnementDbContext db;
 
     /// <summary>Affiche les tickets actifs du plus récent au plus ancien.</summary>
+    /// <returns>Numéros des tickets entrés, impayés et sans sortie, du plus récent au plus ancien.</returns>
     public List<Guid> TicketsDisponibles()
     {
         return db.Transactions.OfType<TransactionTicket>()

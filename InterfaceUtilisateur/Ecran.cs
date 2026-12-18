@@ -9,6 +9,7 @@ internal class Ecran : Form
     protected static readonly Color Fond = Color.FromArgb(238, 243, 245);
 
     /// <summary>Prépare une fenêtre centrée avec défilement sur les petits écrans.</summary>
+    /// <remarks>Le défilement permet de garder les commandes accessibles si la fenêtre dépasse la zone de travail.</remarks>
     protected Ecran(string titre, int largeur, int hauteur)
     {
         Text = titre;
@@ -26,6 +27,7 @@ internal class Ecran : Form
     }
 
     /// <summary>Place un contrôle dans son conteneur.</summary>
+    /// <remarks>Les coordonnées sont mesurées depuis le coin supérieur gauche du parent. Le contrôle retourné reste accessible pour les mises à jour.</remarks>
     protected static T Placer<T>(Control parent, T champ, int x, int y, int largeur, int hauteur) where T : Control
     {
         champ.SetBounds(x, y, largeur, hauteur);
@@ -34,6 +36,7 @@ internal class Ecran : Form
     }
 
     /// <summary>Ajoute un texte aligné verticalement au centre.</summary>
+    /// <remarks>Le texte est affiché tel quel, y compris les caractères comme le signe &amp;.</remarks>
     protected static Label Texte(Control parent, string texte, int x, int y, int largeur,
         int hauteur = 28, int taille = 10, bool gras = false)
     {
@@ -45,6 +48,7 @@ internal class Ecran : Form
     }
 
     /// <summary>Crée un bouton et associe son clic à l’action demandée.</summary>
+    /// <remarks>Le paramètre action désigne la méthode qui sera appelée au clic du conducteur ou du gestionnaire.</remarks>
     protected static Button Bouton(Control parent, string texte, int x, int y, int largeur,
         Action action, Color couleur, int hauteur = 38)
     {

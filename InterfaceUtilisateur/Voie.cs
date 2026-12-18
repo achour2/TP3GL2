@@ -12,6 +12,7 @@ internal class Voie : Panel
     internal bool Passage { get; set; }
 
     /// <summary>Prépare le dessin de la chaussée sans scintillement.</summary>
+    /// <remarks>Le double tampon prépare le dessin en mémoire avant son affichage.</remarks>
     public Voie()
     {
         DoubleBuffered = true;
@@ -19,6 +20,7 @@ internal class Voie : Panel
     }
 
     /// <summary>Dessine le véhicule avant ou après la barrière et le feu du capteur.</summary>
+    /// <remarks>Les coordonnées sont adaptées à la taille du panneau. Le dessin reflète la simulation sans déclencher le capteur.</remarks>
     protected override void OnPaint(PaintEventArgs e)
     {
         base.OnPaint(e);

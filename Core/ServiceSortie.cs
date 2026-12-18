@@ -3,6 +3,7 @@ namespace Core;
 public interface IServiceSortie
 {
     /// <summary>Liste les tickets entrés et encore utilisables pour le lecteur simulé.</summary>
+    /// <returns>Numéros des tickets entrés, impayés et sans sortie, du plus récent au plus ancien.</returns>
     List<Guid> TicketsDisponibles();
     /// <summary>Vérifie que le ticket est utilisable et indique le montant dû sans encaisser de paiement.</summary>
     decimal VerifierTicket(Guid numero, DateTime date);
@@ -21,6 +22,7 @@ public class ServiceSortie : IServiceSortie
     private readonly ISystemePaiement terminal;
 
     /// <summary>Récupère les numéros disponibles, même après fermeture de l’application.</summary>
+    /// <returns>Numéros des tickets entrés, impayés et sans sortie, du plus récent au plus ancien.</returns>
     public List<Guid> TicketsDisponibles() => depot.TicketsDisponibles();
 
     /// <summary>Relie la borne de sortie au stationnement, au dépôt des séjours et au terminal de paiement.</summary>

@@ -9,6 +9,7 @@ internal class FormConnexion : Ecran
     private readonly Label erreur;
 
     /// <summary>Prépare la saisie des identifiants sans afficher le mot de passe.</summary>
+    /// <remarks>Le bouton de connexion répond aussi à la touche Entrée.</remarks>
     public FormConnexion(IServiceGestion gestion) : base("Accès gestionnaire", 430, 342)
     {
         this.gestion = gestion;
@@ -23,6 +24,7 @@ internal class FormConnexion : Ecran
     }
 
     /// <summary>Transmet les identifiants au service et bloque l’accès en cas de refus.</summary>
+    /// <remarks>En cas de succès, le résultat OK autorise la fenêtre principale à ouvrir la gestion. Après un refus, seul le mot de passe est effacé.</remarks>
     private void Connecter()
     {
         if (gestion.SeConnecter(courriel.Text, secret.Text))
