@@ -1,6 +1,13 @@
 # TP3GL — Simulation du stationnement
 
-Ouvrir TP3GL.sln avec le SDK .NET 10. Les écrans seront ajoutés plus tard.
+Pour développer, ouvrir TP3GL.sln avec le SDK .NET 10 et choisir InterfaceUtilisateur comme projet de démarrage sous Windows. Voir le [guide Windows](GUIDE-WINDOWS.md).
+
+    dotnet run --project InterfaceUtilisateur
+
+Pour créer le dossier autonome Windows x64 depuis les sources :
+
+    dotnet publish InterfaceUtilisateur -c Release -r win-x64 --self-contained true -o ../Application
+
 Le projet SharedKernel fourni dans SharedKernel_Code_Depart.zip cible .NET 8.
 Restaurer les dépendances avec `dotnet restore` avant la première compilation.
 Core utilise BaseEntity, IAggregateRoot et les spécifications de recherche.
@@ -58,7 +65,6 @@ Utiliser une instance de ServiceGestion par session avec le même contexte EF
 pour les deux dépôts et le stationnement chargé. SeConnecter renvoie un booléen.
 En cas de refus, afficher « Courriel ou mot de passe incorrect ».
 SeDeconnecter ou un échec de connexion retire le droit de modifier les tarifs.
-L’écran Windows Forms sera branché dans une étape ultérieure.
 
 ## Tarifs et statistiques
 

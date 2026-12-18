@@ -7,6 +7,14 @@ public class DepotSejours : IDepotSejours
 {
     private readonly StationnementDbContext db;
 
+    /// <summary>Affiche les tickets actifs du plus récent au plus ancien.</summary>
+    public List<Guid> TicketsDisponibles()
+    {
+        return db.Transactions.OfType<TransactionTicket>()
+            .Where(t => t.PassageEntree != null && t.Sortie == null && t.Paiement == null)
+            .OrderByDescending(t => t.Entree).Select(t => t.Numero).ToList();
+    }
+
     /// <summary>Reçoit le contexte EF Core partagé par les opérations du stationnement.</summary>
     public DepotSejours(StationnementDbContext db)
     {

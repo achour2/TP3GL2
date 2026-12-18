@@ -2,6 +2,8 @@ namespace Core;
 
 public interface IDepotSejours
 {
+    /// <summary>Retrouve les tickets confirmés en attente de règlement.</summary>
+    List<Guid> TicketsDisponibles();
     /// <summary>Recherche un abonnement par numéro de carte, sans vérifier sa date d’expiration.</summary>
     Abonnement? ChercherCarte(string numero);
     /// <summary>Retrouve le ticket et son paiement éventuel, ou renvoie null si le numéro est inconnu.</summary>

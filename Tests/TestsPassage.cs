@@ -10,6 +10,21 @@ public class TestsPassage
     private readonly ServiceEntree entree;
     private readonly ServiceSortie sortie;
     private readonly FauxTerminal terminal = new();
+
+    /// <summary>Le lecteur ne propose que les tickets entrés, encore utilisables.</summary>
+    [Fact]
+    public void LecteurDeTickets()
+    {
+        Guid numero = entree.DemanderTicket(jour).Numero;
+        Assert.Empty(sortie.TicketsDisponibles());
+        entree.ConfirmerPassage(jour);
+        Assert.Null(sortie.Payer(numero, jour.AddMinutes(40), TypePaiement.Debit));
+        Assert.Equal(numero, Assert.Single(sortie.TicketsDisponibles()));
+        terminal.Accord = true;
+        sortie.Payer(numero, jour.AddMinutes(40), TypePaiement.Credit);
+        Assert.Empty(sortie.TicketsDisponibles());
+    }
+
     /// <summary>Vérifie que les tarifs, l’occupation et les statistiques restent inaccessibles sans connexion.</summary>
     [Fact]
     public void ConsultationsProtegees()
@@ -188,6 +203,10 @@ public class TestsPassage
     private class DepotMemoire(Stationnement parking) : IDepotSejours, IDepotGestionnaires
     {
         private readonly List<Transaction> sejours = new();
+        /// <summary>Simule la liste des tickets du lecteur.</summary>
+        public List<Guid> TicketsDisponibles() => sejours.OfType<TransactionTicket>()
+            .Where(t => t.PassageEntree != null && t.Sortie == null && t.Paiement == null)
+            .OrderByDescending(t => t.Entree).Select(t => t.Numero).ToList();
         /// <summary>Fournit le compte fictif du test uniquement si le courriel correspond.</summary>
         public Gestionnaire? ChercherParCourriel(string courriel) =>
             courriel == "gestion@tp3.test" ? new Gestionnaire(courriel, "Test!") : null;

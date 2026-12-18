@@ -166,7 +166,9 @@ public class TestsDepots
             Assert.True(entree.ConfirmerPassage(debut));
             var terminal = new SimulateurPaiement { Accepter = true };
             var sortie = new ServiceSortie(parking, depot, terminal);
+            Assert.Contains(numero, sortie.TicketsDisponibles());
             var paiement = sortie.Payer(numero, debut.AddMinutes(40), TypePaiement.Credit);
+            Assert.DoesNotContain(numero, sortie.TicketsDisponibles());
             Assert.Equal(5, paiement!.Montant);
         }
 

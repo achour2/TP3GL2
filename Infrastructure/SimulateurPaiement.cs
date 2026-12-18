@@ -2,7 +2,7 @@ using Core;
 
 namespace Infrastructure;
 
-public class SimulateurPaiement : ISystemePaiement
+public class SimulateurPaiement : ISimulationPaiement
 {
     public bool Accepter { get; set; }
 
